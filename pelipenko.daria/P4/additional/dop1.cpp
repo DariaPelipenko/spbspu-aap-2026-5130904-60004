@@ -235,7 +235,7 @@ int main()
     pelipenko::MyString str2;
     str2 = base;
     pelipenko::MyString temp_res = pelipenko::getCommon(str1, str2);
-    const pelipenko::MyString res(static_cast<pelipenko::MyString &&>(temp_res));
+    const pelipenko::MyString res(static_cast< pelipenko::MyString && >(temp_res));
     if (res.size() > 0)
     {
       std::cout << res.cStr() << "\n";
