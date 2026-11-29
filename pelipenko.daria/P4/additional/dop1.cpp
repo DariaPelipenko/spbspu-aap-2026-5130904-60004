@@ -4,7 +4,6 @@
 
 namespace pelipenko
 {
-
   class MyString
   {
   public:
@@ -13,24 +12,6 @@ namespace pelipenko
       size_(0)
     {
       data_[0] = '\0';
-    }
-
-    MyString(const char *str)
-    {
-      size_ = 0;
-      if (str != nullptr)
-      {
-        while (str[size_] != '\0')
-        {
-          ++size_;
-        }
-      }
-      data_ = new char[size_ + 1];
-      for (std::size_t i = 0; i < size_; ++i)
-      {
-        data_[i] = str[i];
-      }
-      data_[size_] = '\0';
     }
 
     MyString(const MyString &other):
@@ -49,6 +30,25 @@ namespace pelipenko
     {
       other.data_ = nullptr;
       other.size_ = 0;
+    }
+
+    MyString(const char *str):
+      data_(nullptr),
+      size_(0)
+    {
+      if (str != nullptr)
+      {
+        while (str[size_] != '\0')
+        {
+          ++size_;
+        }
+      }
+      data_ = new char[size_ + 1];
+      for (std::size_t i = 0; i < size_; ++i)
+      {
+        data_[i] = str[i];
+      }
+      data_[size_] = '\0';
     }
 
     ~MyString()
@@ -83,6 +83,16 @@ namespace pelipenko
         other.size_ = 0;
       }
       return *this;
+    }
+
+    char &operator[](std::size_t index)
+    {
+      return data_[index];
+    }
+
+    const char &operator[](std::size_t index) const
+    {
+      return data_[index];
     }
 
     void insert(std::size_t pos, char c)
@@ -127,16 +137,6 @@ namespace pelipenko
       --size_;
     }
 
-    char &operator[](std::size_t index)
-    {
-      return data_[index];
-    }
-
-    const char &operator[](std::size_t index) const
-    {
-      return data_[index];
-    }
-
     const char *cStr() const
     {
       return data_;
@@ -157,7 +157,7 @@ namespace pelipenko
     std::size_t size_;
   };
 
-  void getline(std::istream &in, MyString &str)
+  std::istream &getline(std::istream &in, MyString &str)
   {
     str = MyString();
     char ch = 0;
@@ -165,55 +165,57 @@ namespace pelipenko
     {
       str.insert(str.size(), ch);
     }
+    return in;
   }
 
   MyString getCommon(const MyString &str1, const MyString &str2)
   {
-    MyString out;
-    for (std::size_t i = 0; i < str2.size(); ++i)
+    MyString out(str2);
+    std::size_t i = 0;
+    while (i < out.size())
     {
-      const char ch = str2[i];
-      bool found = false;
+      const char ch = out[i];
+      bool in_str1 = false;
       for (std::size_t j = 0; j < str1.size(); ++j)
       {
         if (str1[j] == ch)
         {
-          found = true;
+          in_str1 = true;
           break;
         }
       }
-      if (found)
+      bool is_duplicate = false;
+      for (std::size_t k = 0; k < i; ++k)
       {
-        bool already_added = false;
-        for (std::size_t k = 0; k < out.size(); ++k)
+        if (out[k] == ch)
         {
-          if (out[k] == ch)
-          {
-            already_added = true;
-            break;
-          }
+          is_duplicate = true;
+          break;
         }
-        if (!already_added)
-        {
-          out.insert(out.size(), ch);
-        }
+      }
+      if (!in_str1 || is_duplicate)
+      {
+        out.erase(i);
+      }
+      else
+      {
+        ++i;
       }
     }
-    for (std::size_t i = 0; i < out.size(); ++i)
+    for (std::size_t a = 0; a < out.size(); ++a)
     {
-      for (std::size_t j = i + 1; j < out.size(); ++j)
+      for (std::size_t b = a + 1; b < out.size(); ++b)
       {
-        if (out[i] > out[j])
+        if (out[a] > out[b])
         {
-          const char temp = out[i];
-          out[i] = out[j];
-          out[j] = temp;
+          const char temp = out[a];
+          out[a] = out[b];
+          out[b] = temp;
         }
-      }
+}
     }
     return out;
   }
-
 }
 
 int main()
@@ -221,18 +223,27 @@ int main()
   try
   {
     pelipenko::MyString str1;
-    if (!std::cin)
+    if (!pelipenko::getline(std::cin, str1) && str1.size() == 0)
     {
       throw std::invalid_argument("Input error");
     }
-    pelipenko::getline(std::cin, str1);
     if (str1.size() == 0)
     {
       throw std::invalid_argument("Empty input");
     }
-    const pelipenko::MyString str2("def_ghk");
-    const pelipenko::MyString res = pelipenko::getCommon(str1, str2);
-    std::cout << res.cStr() << "\n";
+    const pelipenko::MyString base("def_ghk");
+    pelipenko::MyString str2;
+    str2 = base;
+    pelipenko::MyString temp_res = pelipenko::getCommon(str1, str2);
+    const pelipenko::MyString res(static_cast< pelipenko::MyString && >(temp_res));
+    if (res.size() > 0)
+    {
+      std::cout << res.cStr() << "\n";
+    }
+    else
+    {
+      std::cout << res.data() << "\n";
+    }
     return 0;
   }
   catch (const std::exception &e)
