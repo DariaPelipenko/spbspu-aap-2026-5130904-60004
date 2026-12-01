@@ -48,7 +48,8 @@ int main()
     const pelipenko::point_t triangle[triangle_size] = {{1.0, 1.0}, {5.0, 1.0}, {1.0, 4.0}};
     composite.append(pelipenko::Polygon(triangle, triangle_size));
 
-    composite.preappend(pelipenko::Regular({-2.0, -2.0}, pentagon_sides, pentagon_side));
+    const pelipenko::point_t pentagon_center = {-2.0, -2.0};
+    composite.preappend(pelipenko::Regular(pentagon_center, pentagon_sides, pentagon_side));
 
     printComposite(composite, "=== BEFORE ===");
 

@@ -29,7 +29,7 @@ pelipenko::CompositeShape::CompositeShape(const CompositeShape &other):
   {
     return;
   }
-  Shape **copy = new Shape *[other.size_];
+  Shape **const copy = new Shape *[other.size_];
   std::size_t i = 0;
   try
   {
@@ -247,7 +247,7 @@ void pelipenko::CompositeShape::remove(std::size_t index)
   {
     throw std::out_of_range("CompositeShape: index out of range");
   }
-  Shape *removed = shapes_[index];
+  Shape *const removed = shapes_[index];
   for (std::size_t i = index + 1; i < size_; ++i)
   {
     shapes_[i - 1] = shapes_[i];
