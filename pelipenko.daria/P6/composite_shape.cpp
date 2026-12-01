@@ -1,4 +1,5 @@
 #include "composite_shape.hpp"
+#include <numeric>
 #include <stdexcept>
 #include <utility>
 
@@ -80,11 +81,15 @@ pelipenko::CompositeShape &pelipenko::CompositeShape::operator=(CompositeShape &
 
 double pelipenko::CompositeShape::getArea() const
 {
-  double sum = 0.0;
-  for (std::size_t i = 0; i < size_; ++i)
-  {
-    sum += shapes_[i]->getArea();
-  }
+  const double sum = std::accumulate(
+    shapes_,
+    shapes_ + size_,
+    0.0,
+    [](double acc, const Shape *s)
+    {
+      return acc + s->getArea();
+    }
+  );
   return sum;
 }
 
@@ -94,7 +99,8 @@ pelipenko::rectangle_t pelipenko::CompositeShape::getFrameRect() const
   {
     throw std::logic_error("CompositeShape: empty");
   }
-  rectangle_t frame = shapes_->getFrameRect();
+  const std::size_t first_idx = 0;
+  rectangle_t frame = shapes_[first_idx]->getFrameRect();
   double min_x = frame.pos.x - (frame.width / kHalf);
   double max_x = frame.pos.x + (frame.width / kHalf);
   double min_y = frame.pos.y - (frame.height / kHalf);
@@ -127,7 +133,7 @@ void pelipenko::CompositeShape::move(double dx, double dy)
 {
   for (std::size_t i = 0; i < size_; ++i)
   {
-    shapes_[i]->move(dx, dy);
+    at(i).move(dx, dy);
   }
 }
 
@@ -140,7 +146,7 @@ void pelipenko::CompositeShape::scale(double factor)
   const point_t center = getFrameRect().pos;
   for (std::size_t i = 0; i < size_; ++i)
   {
-    Shape &shape = *shapes_[i];
+    Shape &shape = at(i);
     const point_t before = shape.getFrameRect().pos;
     shape.scale(factor);
     const point_t after = shape.getFrameRect().pos;
@@ -180,7 +186,8 @@ pelipenko::Shape &pelipenko::CompositeShape::first()
   {
     throw std::logic_error("CompositeShape: empty");
   }
-  return *shapes_;
+  const std::size_t first_idx = 0;
+  return *shapes_[first_idx];
 }
 
 const pelipenko::Shape &pelipenko::CompositeShape::first() const
@@ -189,7 +196,8 @@ const pelipenko::Shape &pelipenko::CompositeShape::first() const
   {
     throw std::logic_error("CompositeShape: empty");
   }
-  return *shapes_;
+  const std::size_t first_idx = 0;
+  return *shapes_[first_idx];
 }
 
 pelipenko::Shape &pelipenko::CompositeShape::last()

@@ -97,10 +97,10 @@ double pelipenko::Polygon::getArea() const
 
 pelipenko::rectangle_t pelipenko::Polygon::getFrameRect() const
 {
-  double min_x = vertices_.x;
-  double max_x = vertices_.x;
-  double min_y = vertices_.y;
-  double max_y = vertices_.y;
+  double min_x = vertices_[0].x;
+  double max_x = vertices_[0].x;
+  double min_y = vertices_[0].y;
+  double max_y = vertices_[0].y;
 
   for (int i = 1; i < size_; ++i)
   {
