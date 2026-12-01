@@ -1,9 +1,9 @@
 #include <iostream>
 #include <stdexcept>
+#include "../common/polygon.hpp"
+#include "../common/rectangle.hpp"
+#include "../common/regular.hpp"
 #include "composite_shape.hpp"
-#include "polygon.hpp"
-#include "rectangle.hpp"
-#include "regular.hpp"
 
 namespace
 {

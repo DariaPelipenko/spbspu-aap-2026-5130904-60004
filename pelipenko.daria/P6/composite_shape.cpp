@@ -1,5 +1,4 @@
 #include "composite_shape.hpp"
-#include <numeric>
 #include <stdexcept>
 #include <utility>
 
@@ -81,15 +80,11 @@ pelipenko::CompositeShape &pelipenko::CompositeShape::operator=(CompositeShape &
 
 double pelipenko::CompositeShape::getArea() const
 {
-  const double sum = std::accumulate(
-    shapes_,
-    shapes_ + size_,
-    0.0,
-    [](double acc, const Shape *s)
-    {
-      return acc + s->getArea();
-    }
-  );
+  double sum = 0.0;
+  for (std::size_t i = 0; i < size_; ++i)
+  {
+    sum += shapes_[i]->getArea();
+  }
   return sum;
 }
 
