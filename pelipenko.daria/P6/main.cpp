@@ -1,30 +1,30 @@
 #include <iostream>
 #include <stdexcept>
 #include "composite_shape.hpp"
-#include <polygon.hpp>
-#include <rectangle.hpp>
-#include <regular.hpp>
+#include "polygon.hpp"
+#include "rectangle.hpp"
+#include "regular.hpp"
 
 namespace
 {
-  void printComposite(const pelipenko::CompositeShape& composite, const char* title)
+  void printComposite(const pelipenko::CompositeShape &composite, const char *title)
   {
     std::cout << title << '\n';
     for (std::size_t i = 0; i < composite.size(); ++i)
     {
-      const pelipenko::Shape& shape = composite.get(i);
+      const pelipenko::Shape &shape = composite.get(i);
       const pelipenko::rectangle_t frame = shape.getFrameRect();
-      std::cout << "Area: " << shape.getArea()
-                << " | Frame: " << frame.width << "x" << frame.height
-                << " at (" << frame.pos.x << ", " << frame.pos.y << ")\n";
+      std::cout << "Area: " << shape.getArea();
+      std::cout << " | Frame: " << frame.width << "x" << frame.height;
+      std::cout << " at (" << frame.pos.x << ", " << frame.pos.y << ")\n";
     }
     std::cout << "Total Area: " << composite.getArea() << '\n';
     const pelipenko::rectangle_t total = composite.getFrameRect();
-    std::cout << "Total Frame: " << total.width << "x" << total.height
-              << " at (" << total.pos.x << ", " << total.pos.y << ")\n";
+    std::cout << "Total Frame: " << total.width << "x" << total.height;
+    std::cout << " at (" << total.pos.x << ", " << total.pos.y << ")\n";
   }
 
-  void scaleAround(pelipenko::CompositeShape& composite, const pelipenko::point_t& p, double factor)
+  void scaleAround(pelipenko::CompositeShape &composite, const pelipenko::point_t &p, double factor)
   {
     const pelipenko::point_t center = composite.getFrameRect().pos;
     composite.scale(factor);
@@ -64,7 +64,7 @@ int main()
     scaleAround(composite, {cx, cy}, factor);
     printComposite(composite, "=== AFTER ===");
   }
-  catch (const std::exception& e)
+  catch (const std::exception &e)
   {
     std::cerr << "Error: " << e.what() << '\n';
     return 2;

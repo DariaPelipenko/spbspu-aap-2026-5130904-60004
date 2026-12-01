@@ -6,7 +6,7 @@ namespace
 {
   constexpr double kHalf = 2.0;
 
-  void destroy(pelipenko::Shape** shapes, std::size_t count) noexcept
+  void destroy(pelipenko::Shape **shapes, std::size_t count) noexcept
   {
     for (std::size_t i = 0; i < count; ++i)
     {
@@ -21,7 +21,7 @@ pelipenko::CompositeShape::CompositeShape():
   size_(0)
 {}
 
-pelipenko::CompositeShape::CompositeShape(const CompositeShape& other):
+pelipenko::CompositeShape::CompositeShape(const CompositeShape &other):
   shapes_(nullptr),
   size_(0)
 {
@@ -29,7 +29,7 @@ pelipenko::CompositeShape::CompositeShape(const CompositeShape& other):
   {
     return;
   }
-  Shape** copy = new Shape*[other.size_];
+  Shape **copy = new Shape *[other.size_];
   std::size_t i = 0;
   try
   {
@@ -47,7 +47,7 @@ pelipenko::CompositeShape::CompositeShape(const CompositeShape& other):
   size_ = other.size_;
 }
 
-pelipenko::CompositeShape::CompositeShape(CompositeShape&& other) noexcept:
+pelipenko::CompositeShape::CompositeShape(CompositeShape &&other) noexcept:
   shapes_(nullptr),
   size_(0)
 {
@@ -59,7 +59,7 @@ pelipenko::CompositeShape::~CompositeShape()
   destroy(shapes_, size_);
 }
 
-pelipenko::CompositeShape& pelipenko::CompositeShape::operator=(const CompositeShape& other)
+pelipenko::CompositeShape &pelipenko::CompositeShape::operator=(const CompositeShape &other)
 {
   if (this != &other)
   {
@@ -69,7 +69,7 @@ pelipenko::CompositeShape& pelipenko::CompositeShape::operator=(const CompositeS
   return *this;
 }
 
-pelipenko::CompositeShape& pelipenko::CompositeShape::operator=(CompositeShape&& other) noexcept
+pelipenko::CompositeShape &pelipenko::CompositeShape::operator=(CompositeShape &&other) noexcept
 {
   if (this != &other)
   {
@@ -94,7 +94,7 @@ pelipenko::rectangle_t pelipenko::CompositeShape::getFrameRect() const
   {
     throw std::logic_error("CompositeShape: empty");
   }
-  rectangle_t frame = shapes_[0]->getFrameRect();
+  rectangle_t frame = shapes_->getFrameRect();
   double min_x = frame.pos.x - (frame.width / kHalf);
   double max_x = frame.pos.x + (frame.width / kHalf);
   double min_y = frame.pos.y - (frame.height / kHalf);
@@ -117,7 +117,7 @@ pelipenko::rectangle_t pelipenko::CompositeShape::getFrameRect() const
   return {max_x - min_x, max_y - min_y, {(min_x + max_x) / kHalf, (min_y + max_y) / kHalf}};
 }
 
-void pelipenko::CompositeShape::move(const point_t& pos)
+void pelipenko::CompositeShape::move(const point_t &pos)
 {
   const point_t center = getFrameRect().pos;
   move(pos.x - center.x, pos.y - center.y);
@@ -140,7 +140,7 @@ void pelipenko::CompositeShape::scale(double factor)
   const point_t center = getFrameRect().pos;
   for (std::size_t i = 0; i < size_; ++i)
   {
-    Shape& shape = *shapes_[i];
+    Shape &shape = *shapes_[i];
     const point_t before = shape.getFrameRect().pos;
     shape.scale(factor);
     const point_t after = shape.getFrameRect().pos;
@@ -150,22 +150,22 @@ void pelipenko::CompositeShape::scale(double factor)
   }
 }
 
-pelipenko::Shape* pelipenko::CompositeShape::clone() const
+pelipenko::Shape *pelipenko::CompositeShape::clone() const
 {
   return new CompositeShape(*this);
 }
 
-void pelipenko::CompositeShape::preappend(const Shape& shape)
+void pelipenko::CompositeShape::preappend(const Shape &shape)
 {
   insert(0, shape.clone());
 }
 
-void pelipenko::CompositeShape::append(const Shape& shape)
+void pelipenko::CompositeShape::append(const Shape &shape)
 {
   insert(size_, shape.clone());
 }
 
-void pelipenko::CompositeShape::add(std::size_t index, const Shape& shape)
+void pelipenko::CompositeShape::add(std::size_t index, const Shape &shape)
 {
   if (index > size_)
   {
@@ -174,34 +174,25 @@ void pelipenko::CompositeShape::add(std::size_t index, const Shape& shape)
   insert(index, shape.clone());
 }
 
-pelipenko::Shape& pelipenko::CompositeShape::first()
+pelipenko::Shape &pelipenko::CompositeShape::first()
 {
   if (empty())
   {
     throw std::logic_error("CompositeShape: empty");
   }
-  return *shapes_[0];
+  return *shapes_;
 }
 
-const pelipenko::Shape& pelipenko::CompositeShape::first() const
+const pelipenko::Shape &pelipenko::CompositeShape::first() const
 {
   if (empty())
   {
     throw std::logic_error("CompositeShape: empty");
   }
-  return *shapes_[0];
+  return *shapes_;
 }
 
-pelipenko::Shape& pelipenko::CompositeShape::last()
-{
-  if (empty())
-  {
-    throw std::logic_error("CompositeShape: empty");
-  }
-  return *shapes_[size_ - 1];
-}
-
-const pelipenko::Shape& pelipenko::CompositeShape::last() const
+pelipenko::Shape &pelipenko::CompositeShape::last()
 {
   if (empty())
   {
@@ -210,7 +201,16 @@ const pelipenko::Shape& pelipenko::CompositeShape::last() const
   return *shapes_[size_ - 1];
 }
 
-pelipenko::Shape& pelipenko::CompositeShape::at(std::size_t index)
+const pelipenko::Shape &pelipenko::CompositeShape::last() const
+{
+  if (empty())
+  {
+    throw std::logic_error("CompositeShape: empty");
+  }
+  return *shapes_[size_ - 1];
+}
+
+pelipenko::Shape &pelipenko::CompositeShape::at(std::size_t index)
 {
   if (index >= size_)
   {
@@ -219,7 +219,7 @@ pelipenko::Shape& pelipenko::CompositeShape::at(std::size_t index)
   return *shapes_[index];
 }
 
-const pelipenko::Shape& pelipenko::CompositeShape::at(std::size_t index) const
+const pelipenko::Shape &pelipenko::CompositeShape::at(std::size_t index) const
 {
   if (index >= size_)
   {
@@ -228,12 +228,12 @@ const pelipenko::Shape& pelipenko::CompositeShape::at(std::size_t index) const
   return *shapes_[index];
 }
 
-pelipenko::Shape& pelipenko::CompositeShape::get(std::size_t index)
+pelipenko::Shape &pelipenko::CompositeShape::get(std::size_t index)
 {
   return *shapes_[index];
 }
 
-const pelipenko::Shape& pelipenko::CompositeShape::get(std::size_t index) const
+const pelipenko::Shape &pelipenko::CompositeShape::get(std::size_t index) const
 {
   return *shapes_[index];
 }
@@ -244,7 +244,7 @@ void pelipenko::CompositeShape::remove(std::size_t index)
   {
     throw std::out_of_range("CompositeShape: index out of range");
   }
-  Shape* removed = shapes_[index];
+  Shape *removed = shapes_[index];
   for (std::size_t i = index + 1; i < size_; ++i)
   {
     shapes_[i - 1] = shapes_[i];
@@ -293,18 +293,18 @@ bool pelipenko::CompositeShape::empty() const noexcept
   return size_ == 0;
 }
 
-void pelipenko::CompositeShape::swap(CompositeShape& other) noexcept
+void pelipenko::CompositeShape::swap(CompositeShape &other) noexcept
 {
   std::swap(shapes_, other.shapes_);
   std::swap(size_, other.size_);
 }
 
-void pelipenko::CompositeShape::insert(std::size_t index, Shape* shape)
+void pelipenko::CompositeShape::insert(std::size_t index, Shape *shape)
 {
-  Shape** grown = nullptr;
+  Shape **grown = nullptr;
   try
   {
-    grown = new Shape*[size_ + 1];
+    grown = new Shape *[size_ + 1];
   }
   catch (...)
   {

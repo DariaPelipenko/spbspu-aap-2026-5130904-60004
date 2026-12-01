@@ -5,7 +5,6 @@
 
 namespace pelipenko
 {
-
   class Rectangle: public Shape
   {
   public:
@@ -16,14 +15,13 @@ namespace pelipenko
     void move(const point_t &pos) override;
     void move(double dx, double dy) override;
     void scale(double factor) override;
-    Shape* clone() const override;
+    Shape *clone() const override;
 
   private:
     double width_;
     double height_;
     point_t center_;
   };
-
 }
 
 #endif
